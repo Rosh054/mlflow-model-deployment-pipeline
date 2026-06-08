@@ -1,0 +1,45 @@
+services:
+  mlflow:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+      - mlflow_data:/app/mlruns
+    ports:
+      - "5000:5000"
+    command: >
+      bash -c "pip install -q mlflow &&
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri /app/mlruns
+      --default-artifact-root /app/mlruns"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - api_data:/app/data
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - SQLITE_DB_PATH=data/prediction_logs.db
+      - MODEL_VERSION=1.0.0
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mlflow_data:
+  api_data:

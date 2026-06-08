@@ -1,0 +1,35 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.env
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.matplotlib/
+
+# ML artifacts
+mlruns/
+mlflow.db
+models/registry/*
+!models/registry/.gitkeep
+data/*.csv
+data/*.db
+data/*.joblib
+data/artifacts/
+!data/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
